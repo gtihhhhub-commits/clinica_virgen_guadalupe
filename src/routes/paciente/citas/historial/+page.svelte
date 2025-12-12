@@ -1,0 +1,82 @@
+<!-- Ruta: src/routes/paciente/citas/historial/+page.svelte -->
+<script lang="ts">
+import { onMount } from 'svelte';
+import { user, isAuthenticated } from '$lib/stores/auth.js';
+import * as CitaService from '$lib/services/CitaService.js';
+import CitaCard from '$lib/components/CitaCard.svelte';
+import { goto } from '$app/navigation';
+
+let citas: any[] = [];
+let loading = true;
+let error = '';
+
+onMount(async () => {
+  try {
+    if ($isAuthenticated && $user?.id) {
+      citas = await CitaService.obtenerCitasPaciente($user.id);
+      citas = citas.sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
+    }
+  } catch (err) {
+    error = err instanceof Error ? err.message : String(err);
+  } finally {
+    loading = false;
+  }
+});
+
+function reprogramarCita(cita) {
+  // Aquí se puede abrir un modal para editar la fecha
+  alert('Funcionalidad de reprogramar (solo fecha) para la cita ' + cita.id);
+}
+
+function cancelarCita(cita) {
+  // Aquí se puede llamar a CitaService.cancelarCita
+  alert('Funcionalidad de cancelar para la cita ' + cita.id);
+}
+</script>
+
+{#if $isAuthenticated}
+<div class="page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>Historial de Citas</h1>
+        <p class="subtitle">Todas tus citas registradas en el sistema.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="list-area">
+    {#if loading}
+      <div class="empty">Cargando citas...</div>
+    {:else if error}
+      <div class="empty error">{error}</div>
+    {:else if citas.length === 0}
+      <div class="empty">
+        <img src="/icons/empty-calendar.svg" alt="Sin citas" />
+        <p>No tienes citas registradas.</p>
+      </div>
+    {:else}
+      <div class="grid">
+        {#each citas as cita (cita.id)}
+          <CitaCard {cita} showActions={true} onEdit={() => reprogramarCita(cita)} onDelete={() => cancelarCita(cita)} />
+        {/each}
+      </div>
+    {/if}
+  </main>
+</div>
+{/if}
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+  .page { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+  .topbar { background: linear-gradient(90deg,#f2fbff,#f8fdff); padding: 16px; border-radius: 12px; box-shadow: 0 8px 20px rgba(6,88,147,0.04); }
+  .topbar-inner { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .topbar h1 { margin:0; color:#073b5a; }
+  .subtitle { margin:4px 0 0 0; color:#58727f; }
+  .list-area { margin-top: 1rem; }
+  .empty { text-align:center; padding: 2rem; color:#445a66; }
+  .empty.error { color:#c04760; }
+  .empty img { width:96px; margin-bottom:12px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  @media (max-width: 880px) { .topbar-inner { flex-direction: column; align-items:flex-start; } }
+</style>

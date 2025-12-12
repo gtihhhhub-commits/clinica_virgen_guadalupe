@@ -458,7 +458,6 @@
     <h2>Clínica Virgen de Guadalupe</h2>
     <p>Expertos en tratamiento dental</p>
     <p><b>Doctora:</b> Dra. María Elena Vásquez</p>
-    <button class="btn-secondary" on:click={goToDoctorLogin}>Iniciar sesión como doctora</button>
   </div>
   
 </footer>

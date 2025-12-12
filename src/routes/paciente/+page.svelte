@@ -58,6 +58,7 @@
         </div>
       </div>
       <div class="data-actions">
+        <button class="btn" on:click={() => go('/paciente/citas/historial')}>Ver historial de citas</button>
         <button class="btn logout" on:click={handleLogout}>Cerrar sesión</button>
       </div>
     </div>
