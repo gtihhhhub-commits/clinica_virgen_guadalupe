@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Allow authenticated users to create their own paciente document
+    match /pacientes/{pacienteId} {
+      allow read: if request.auth.uid == pacienteId;
+      allow create: if request.auth.uid != null && request.auth.uid == pacienteId;
+      allow update: if request.auth.uid == pacienteId;
+      allow delete: if request.auth.uid == pacienteId;
+    }
+
+    // Allow authenticated users to create their own doctora document
+    match /doctoras/{doctoraId} {
+      allow read: if request.auth.uid == doctoraId;
+      allow create: if request.auth.uid != null && request.auth.uid == doctoraId;
+      allow update: if request.auth.uid == doctoraId;
+      allow delete: if request.auth.uid == doctoraId;
+    }
+
+    // Citas: allow pacientes and doctoras to read/create/update their citas
+    match /citas/{citaId} {
+      allow read: if request.auth.uid == resource.data.pacienteId || request.auth.uid == resource.data.doctoraId;
+      allow create: if request.auth.uid != null && request.auth.uid == request.resource.data.pacienteId;
+      allow update: if request.auth.uid == resource.data.pacienteId || request.auth.uid == resource.data.doctoraId;
+      allow delete: if request.auth.uid == resource.data.pacienteId;
+    }
+
+    // Deny all other access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+
+---
+
+INSTRUCTIONS FOR FIREBASE CONSOLE:
+1. Go to Firebase Console > Your Project > Firestore Database > Rules tab
+2. Select all the current rules and delete them
+3. Paste these rules exactly (lines 1-35 above, excluding "INSTRUCTIONS..." section)
+4. Click "Publish"
+
+KEY POINTS:
+- Users can only create/read/update their own documents (id/doctoraId must match auth.uid)
+- Pacientes can create citas
+- Doctoras can confirm/update citas
+- All other collections/operations are denied by default
